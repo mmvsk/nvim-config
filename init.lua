@@ -220,18 +220,8 @@ map("n", "<F2>", ":set wrap!<CR>:set linebreak!<CR>", { silent = true })
 -- yank full buf
 map("n", "<leader>y", ":%y+<CR>", { silent = true, desc = "Yank entire buffer" })
 
-
--- Format substitutions for 2, 4, 8 spaces to tabs — visual and normal mode
-map("x", "<leader>f", ":s/  /\\t/ge<CR>:'<,'>s/'/\"/ge<CR>", { silent = true })
-map("n", "<leader>f", ":s/  /\\t/ge<CR>:s/'/\"/ge<CR>", { silent = true })
-map("x", "<leader>2f", ":s/  /\\t/ge<CR>:'<,'>s/'/\"/ge<CR>", { silent = true })
-map("n", "<leader>2f", ":s/  /\\t/ge<CR>:s/'/\"/ge<CR>", { silent = true })
-map("x", "<leader>4f", ":s/    /\\t/ge<CR>:'<,'>s/'/\"/ge<CR>", { silent = true })
-map("n", "<leader>4f", ":s/    /\\t/ge<CR>:s/'/\"/ge<CR>", { silent = true })
-map("x", "<leader>8f", ":s/        /\\t/ge<CR>:'<,'>s/'/\"/ge<CR>", { silent = true })
-map("n", "<leader>8f", ":s/        /\\t/ge<CR>:s/'/\"/ge<CR>", { silent = true })
--- Format whole file: 2 spaces to tabs + single to double quotes
-map("n", "<leader>F", ":%s/  /\\t/ge<CR>:%s/'/\"/ge<CR>", { silent = true })
+-- Undo history browser (built-in nvim.undotree, added after lazy below)
+map("n", "<leader>u", "<Cmd>Undotree<CR>", { desc = "Toggle undo tree" })
 
 
 -- Load lazy.nvim
@@ -242,6 +232,9 @@ end
 vim.opt.rtp:prepend(lazypath)
 
 require("lazy").setup("plugins", { rocks = { enabled = false } })
+
+-- After lazy, which resets the runtimepath
+vim.cmd.packadd("nvim.undotree")
 
 if not vim.g.lsp_disabled then
 	require("user.lsp")

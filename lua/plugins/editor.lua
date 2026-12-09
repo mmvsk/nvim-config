@@ -65,6 +65,29 @@ return {
 	-- :%S for smart case-preserving substitution
 	{ "tpope/vim-abolish", cmd = { "S", "Subvert", "Abolish" } },
 
+	-- Formatting: biome for the web filetypes, even without a biome.json (its
+	-- defaults are tabs and double quotes, which is how pasted code and bare Bun
+	-- projects should end up). Everything else falls back to the LSP.
+	{
+		"stevearc/conform.nvim",
+		cmd = "ConformInfo",
+		keys = {
+			{ "<leader>F", function() require("conform").format({ async = true }) end, mode = { "n", "x" }, desc = "Format buffer/selection" },
+		},
+		opts = {
+			formatters_by_ft = {
+				javascript = { "biome" },
+				javascriptreact = { "biome" },
+				typescript = { "biome" },
+				typescriptreact = { "biome" },
+				json = { "biome" },
+				jsonc = { "biome" },
+				css = { "biome" },
+			},
+			default_format_opts = { lsp_format = "fallback" },
+		},
+	},
+
 	-- Alignment (ga in visual mode)
 	{
 		"junegunn/vim-easy-align",

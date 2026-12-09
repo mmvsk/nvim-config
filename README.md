@@ -160,22 +160,19 @@ mkdir -p ~/.config/nvim/lua/plugins
 - `K` - Hover documentation
 - `gl` - Show diagnostics float
 - `gd` - Go to definition
-- `gi` - Go to implementation
 - `gD` - Go to declaration
-- `gr` - Go to file (LS-aware)
-- `gr` - Find references
-- `<leader>rn` - Rename symbol
-- `<leader>ca` - Code actions
-- `<leader>F` - Format file with LSP
+- `gf` - Go to file (LSP-aware, falls back to builtin `gf`)
+- `grr` / `gri` / `grn` / `gra` - References / implementation / rename / code action (0.12 defaults)
+- `<leader>ih` - Toggle inlay hints (off by default)
 
 ### Git
 - `]g` - Next git hunk
 - `[g` - Previous git hunk
-- `<leader>gb` - Git blame line
-- `<leader>gs` - Stage hunk
-- `<leader>gr` - Reset hunk
-- `<leader>gd` - Open diff view
-- `<leader>gh` - File history
+- `<leader>Gb` - Git blame line
+- `<leader>Gs` - Stage hunk
+- `<leader>Gr` - Reset hunk
+- `<leader>Gd` - Open diff view
+- `<leader>Gh` - File history
 
 ### Code Editing
 - `<leader>c` - Comment line (normal) or selection (visual)
@@ -186,16 +183,13 @@ mkdir -p ~/.config/nvim/lua/plugins
 
 ### Code Navigation
 - `<F8>` - Toggle code outline (Aerial)
-- `:TSPlaygroundToggle` - View syntax tree
-
-### Sessions
-- `<leader>ss` - Restore session
-- `<leader>sl` - Restore last session
-- `<leader>sd` - Don't save session on exit
+- `<leader>u` - Toggle undo tree (built-in nvim.undotree)
+- `:InspectTree` - View syntax tree
 
 ### Formatting
-- `<leader>f` - Convert 2 spaces to tabs + single to double quotes
-- `<leader>2f`, `<leader>4f`, `<leader>8f` - Convert N spaces to tabs
+- `<leader>F` - Format buffer, or selection in visual mode (conform: biome for
+  JS/TS/JSON/CSS, defaulting to tabs and double quotes without a biome.json;
+  LSP formatting elsewhere)
 - `<F1>` - Wrap line at 80 chars (markdown)
 - `<F2>` - Toggle line wrap
 
@@ -243,20 +237,20 @@ mkdir -p ~/.config/nvim/lua/plugins
 - Why: Maintained defaults; `after/lsp/` holds the local overrides
 - Usage: Automatic; servers enabled in `lua/user/lsp.lua` when installed
 
-**nvim-cmp**
-- What: Autocompletion engine
-- Why: Fast, extensible completion
+**blink.cmp**
+- What: Autocompletion engine (LSP and path sources)
+- Why: Fast, sets LSP capabilities itself
 - Usage: `<Tab>` next, `<S-Tab>` prev, `<CR>` confirm, `<C-Space>` trigger
 
-**LuaSnip**
-- What: Snippet engine
-- Why: Code snippets support
-- Usage: Integrated with nvim-cmp
+**conform.nvim**
+- What: Formatter runner
+- Why: biome for web filetypes, LSP formatting elsewhere
+- Usage: `<leader>F` (buffer, or selection in visual mode)
 
-**typescript-tools.nvim**
-- What: Enhanced TypeScript LSP
-- Why: Faster than ts_ls, better code actions
-- Usage: Automatic for TS/JS files
+**lazydev.nvim**
+- What: lua_ls library setup for Neovim Lua
+- Why: Proper `vim.*` and `Snacks` types when editing the config
+- Usage: Automatic in Lua files
 
 ### Editing
 
@@ -270,9 +264,8 @@ mkdir -p ~/.config/nvim/lua/plugins
 - Why: Quickly change/delete quotes, brackets, tags
 - Usage: `ysiw"` surround word with quotes, `cs"'` change " to ', `ds"` delete "
 
-**Comment.nvim**
-- What: Smart commenting
-- Why: Language-aware comment toggle
+**Commenting (built in)**
+- What: Native `gc`/`gcc` commenting
 - Usage: `gcc` toggle line, `gc` in visual, `<leader>c`
 
 **vim-abolish**
@@ -290,27 +283,17 @@ mkdir -p ~/.config/nvim/lua/plugins
 - Why: See marks in sign column
 - Usage: `m{a-z}` set mark, `'{a-z}` jump to mark, `dm{a-z}` delete
 
-**persistence.nvim**
-- What: Session management
-- Why: Save/restore workspace state
-- Usage: `<leader>ss` restore, auto-saves on exit
-
-**editorconfig-vim**
-- What: EditorConfig support
-- Why: Respect project coding standards
-- Usage: Automatic, reads `.editorconfig`
-
 ### Git
 
 **gitsigns.nvim**
 - What: Git gutter signs, hunk management
 - Why: See changes inline, stage/reset hunks
-- Usage: `]g` next hunk, `[g` prev, `<leader>gb` blame
+- Usage: `]g` next hunk, `[g` prev, `<leader>Gb` blame
 
 **diffview.nvim**
 - What: Git diff viewer
 - Why: Better visualization than fugitive
-- Usage: `<leader>gd` open diff, `<leader>gh` file history
+- Usage: `<leader>Gd` open diff, `<leader>Gh` file history
 
 ### Language Support
 
@@ -318,11 +301,6 @@ mkdir -p ~/.config/nvim/lua/plugins
 - What: Advanced syntax highlighting, AST-based
 - Why: Better highlighting, text objects, indentation
 - Usage: Automatic, install languages with `:TSInstall <lang>`
-
-**playground**
-- What: Treesitter AST viewer
-- Why: Debugging syntax highlighting, learning
-- Usage: `:TSPlaygroundToggle`
 
 **aerial.nvim**
 - What: Code outline sidebar
