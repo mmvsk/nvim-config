@@ -209,7 +209,13 @@ return {
 		priority = 1000,
 		lazy = false,
 		opts = {
-			notifier = { enabled = true },
+			notifier = {
+				enabled = true,
+				-- Terminal image probing over SSH/tmux reports a SIXEL warning; it's noise
+				filter = function(notif)
+					return not notif.msg:find("SIXEL", 1, true)
+				end,
+			},
 			picker = { enabled = true },
 			bigfile = { enabled = true },
 			quickfile = { enabled = true },
@@ -225,15 +231,6 @@ return {
 			{ "<leader>rf", function() Snacks.rename.rename_file() end, desc = "Rename file (LSP-aware)" },
 			{ "<leader>bd", function() Snacks.bufdelete() end, desc = "Delete buffer (keep layout)" },
 		},
-		config = function(_, opts)
-			require("snacks").setup(opts)
-			-- snacks now owns vim.notify; re-apply SIXEL filter (terminal lacks sixel over SSH)
-			local snotify = vim.notify
-			vim.notify = function(msg, level, o)
-				if type(msg) == "string" and msg:match("SIXEL") then return end
-				snotify(msg, level, o)
-			end
-		end,
 	},
 
 	-- Color highlighter (CSS/SCSS/SASS only)

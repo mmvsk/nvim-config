@@ -10,39 +10,28 @@ vim.g.maplocalleader = "_"
 vim.opt.shell = "/bin/bash"
 
 -- Performance
-vim.opt.lazyredraw = false
-vim.opt.ttimeout = true
 vim.opt.ttimeoutlen = 0
-vim.opt.timeout = true
 vim.opt.timeoutlen = 500
 vim.opt.synmaxcol = 300
 vim.opt.redrawtime = 1500
 
 -- Disable all persistence
 vim.opt.swapfile = false
-vim.opt.backup = false
 vim.opt.writebackup = false
-vim.opt.undofile = false
 vim.opt.shadafile = "NONE"
 
 -- UI: reader/pager-specific
 vim.opt.mouse = "a"
 vim.opt.background = "dark"
-vim.opt.number = false
-vim.opt.relativenumber = false
 vim.opt.signcolumn = "no"
-vim.opt.list = false
 vim.opt.showtabline = 0
 vim.opt.laststatus = 0
-vim.opt.cmdheight = 1
 vim.opt.showmode = false
 vim.opt.showcmd = false
 vim.opt.shortmess:append("cIF")
 vim.opt.scrolloff = 4
 vim.opt.wrap = false
 vim.opt.linebreak = true  -- applies when wrap is toggled on
-vim.opt.hlsearch = true
-vim.opt.incsearch = true
 vim.opt.splitbelow = true
 vim.opt.splitright = true
 vim.opt.sidescrolloff = 4

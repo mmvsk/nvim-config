@@ -17,24 +17,18 @@ vim.g.zen_mode = true
 -- Set to false for mouse workflow (opens in last active window)
 vim.g.tree_window_picker = false
 
--- Filter SIXEL warnings early (terminal capability issue over SSH)
-local original_notify = vim.notify
-vim.notify = function(msg, level, opts)
-	if type(msg) == "string" and msg:match("SIXEL") then return end
-	original_notify(msg, level, opts)
-end
-
 -- Environment detection
 vim.g.is_root = vim.env.USER == "root" or vim.env.SUDO_USER ~= nil
 vim.g.is_server = vim.fn.hostname():match("server") ~= nil or vim.fn.hostname():match("vps") ~= nil
 vim.g.minimal_mode = vim.g.is_server or false -- Set to true to skip UI plugins
+vim.g.lsp_disabled = vim.env.NVIM_LSP_DISABLE == "1"
 
--- Root user safety: disable persistent files
+-- File handling: persistent undo only, and nothing at all for root
+vim.opt.swapfile = false
+vim.opt.writebackup = false
+vim.opt.undofile = not vim.g.is_root
+vim.opt.undodir = vim.fn.stdpath("data") .. "/undo"
 if vim.g.is_root then
-	vim.opt.swapfile = false
-	vim.opt.backup = false
-	vim.opt.writebackup = false
-	vim.opt.undofile = false
 	vim.opt.shadafile = "NONE" -- Don't save command history
 end
 
@@ -42,33 +36,15 @@ end
 vim.opt.shell = "/bin/bash"
 
 -- Performance
-vim.opt.lazyredraw = false
-vim.opt.ttimeout = true
 vim.opt.ttimeoutlen = 0
-vim.opt.timeout = true
 vim.opt.timeoutlen = 500  -- Wait time for key sequence completion
-vim.opt.history = 1000
-
--- File handling (unless root user, which disables these above)
-if not vim.g.is_root then
-	vim.opt.swapfile = false
-	vim.opt.backup = false
-	vim.opt.writebackup = false
-	vim.opt.undofile = true
-	vim.opt.undodir = vim.fn.stdpath("data") .. "/undo"
-end
-
--- Additional performance tweaks
 vim.opt.synmaxcol = 300  -- Don't syntax highlight super long lines
 vim.opt.redrawtime = 1500  -- Time in ms for redrawing the screen
 
 -- UI
 vim.opt.mouse = "a"
-vim.opt.mousehide = true
-vim.opt.background = "dark"
+vim.opt.background = "dark" -- pinned: the default follows the terminal's colours
 vim.opt.number = true
-vim.opt.relativenumber = false
-vim.opt.cursorline = false
 vim.opt.scrolloff = 4
 vim.opt.sidescrolloff = 4
 vim.opt.signcolumn = "yes"
@@ -89,27 +65,18 @@ end
 
 vim.opt.splitbelow = true
 vim.opt.splitright = true
-vim.opt.showmode = true
-vim.opt.showcmd = true
 vim.opt.shortmess:append("cI") -- I = suppress intro msg
 vim.opt.wildignore = { "**/node_modules/**", "**/.git/**" }
-vim.opt.wildmenu = true
-vim.opt.showtabline = 1 -- tabline: 0 no show, 1 = show if more than 1 tab, 2 = always show
-vim.opt.laststatus = 0 -- statusline (airline/lualine): 0 no show, 2 = different per split, 3 = one for all splits
-vim.opt.cmdheight = 1
+vim.opt.laststatus = 0 -- statusline: 0 no show, 2 = different per split, 3 = one for all splits
 
 -- Search
-vim.opt.incsearch = true
 vim.opt.hlsearch = false
 vim.opt.wrap = false
 vim.opt.wrapscan = false
 
 -- Indentation
 vim.opt.tabstop = 2
-vim.opt.softtabstop = 0
 vim.opt.shiftwidth = 0
-vim.opt.expandtab = false
-vim.opt.autoindent = true
 vim.opt.copyindent = true
 vim.opt.smartindent = true
 vim.opt.preserveindent = true
@@ -154,7 +121,6 @@ vim.api.nvim_create_autocmd("BufWritePost", {
 	callback = function()
 		if vim.b.auto_markdown then
 			vim.b.auto_markdown = nil
-			vim.filetype.match({ buf = 0, filename = vim.fn.expand("%:t") })
 			local detected = vim.filetype.match({ buf = 0, filename = vim.api.nvim_buf_get_name(0) })
 			if detected and detected ~= "" then
 				vim.bo.filetype = detected
@@ -178,10 +144,9 @@ vim.keymap.set('x', 'k',  [[v:count == 0 ? 'gk' : 'k']], { expr = true, silent =
 vim.keymap.set('x', '<Down>', [[v:count == 0 ? 'gj' : 'j']], { expr = true, silent = true })
 vim.keymap.set('x', '<Up>',   [[v:count == 0 ? 'gk' : 'k']], { expr = true, silent = true })
 
--- Show diagnostics on hover (manual with gl or <leader>d, automatic is too slow)
+-- Show diagnostics on demand (automatic on hover is too slow)
 vim.o.updatetime = 300
 vim.keymap.set("n", "gl", vim.diagnostic.open_float, { desc = "Show diagnostic" })
-vim.keymap.set("n", "<leader>d", vim.diagnostic.open_float, { desc = "Show diagnostic" })
 
 -- Bun shebang → typescript
 vim.filetype.add({
@@ -196,18 +161,6 @@ vim.filetype.add({
 			end,
 		},
 	},
-})
-
--- JSONC filetype fix
-vim.api.nvim_create_autocmd({ "BufNewFile", "BufRead" }, {
-	pattern = { "tsconfig.json", "tsconfig.*.json" },
-	command = "set filetype=jsonc"
-})
-
--- JS/TS syntax sync (only on BufRead, not every BufEnter to avoid lag)
-vim.api.nvim_create_autocmd("BufReadPost", {
-	pattern = { "*.js", "*.jsx", "*.ts", "*.tsx" },
-	command = "syntax sync fromstart"
 })
 
 -- rename tabs
@@ -281,8 +234,6 @@ map("n", "<leader>8f", ":s/        /\\t/ge<CR>:s/'/\"/ge<CR>", { silent = true }
 map("n", "<leader>F", ":%s/  /\\t/ge<CR>:%s/'/\"/ge<CR>", { silent = true })
 
 
-local original_laststatus = vim.opt.laststatus:get()
-
 -- Load lazy.nvim
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
 if not vim.uv.fs_stat(lazypath) then
@@ -292,6 +243,8 @@ vim.opt.rtp:prepend(lazypath)
 
 require("lazy").setup("plugins")
 
-vim.opt.laststatus = original_laststatus
+if not vim.g.lsp_disabled then
+	require("user.lsp")
+end
 
 require("user.image")

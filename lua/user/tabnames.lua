@@ -8,16 +8,6 @@ function M.set(name)
 	vim.cmd("redrawtabline")
 end
 
-function M.get(tabnr)
-	local tabs = vim.api.nvim_list_tabpages()
-	local handle = tabs[tabnr]
-	return handle and tab_names[handle]
-end
-
-function M.reset()
-	tab_names = {}
-end
-
 function M.tabline()
 	local s = ""
 	local tabs = vim.api.nvim_list_tabpages()

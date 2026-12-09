@@ -48,15 +48,6 @@ return {
 					end
 				end,
 			})
-
-			-- Ensure treesitter comment highlights link to Comment group for all languages
-			vim.api.nvim_create_autocmd("FileType", {
-				callback = function(args)
-					vim.schedule(function()
-						vim.api.nvim_set_hl(0, "@comment." .. args.match, { link = "Comment" })
-					end)
-				end,
-			})
 		end,
 	},
 
@@ -96,10 +87,12 @@ return {
 		end,
 	},
 
-	-- Markdown support
+	-- Markdown support. Loaded eagerly: an ft trigger makes lazy re-fire FileType
+	-- for the startup scratch buffer, which pulls in legacy markdown/html/css
+	-- syntax files (~18ms) only for treesitter to replace them
 	{
 		"mmvsk/markdown-checkbox.nvim",
-		ft = "markdown",
+		lazy = false,
 		config = function()
 			require("markdown-checkbox").setup({
 				keymap = "<Space>" -- default

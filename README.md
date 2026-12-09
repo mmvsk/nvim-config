@@ -7,14 +7,14 @@ Modern, performant Neovim configuration using lazy.nvim and native LSP.
 ### Prerequisites
 
 **Required:**
-- Neovim >= 0.11.0
+- Neovim >= 0.12.0
 - Git
 - A C compiler (gcc/clang) for Treesitter
 - Node.js (for some LSP servers)
-- ripgrep (`rg`) - for Telescope live_grep
+- ripgrep (`rg`) - for the snacks picker grep
 
 **Optional but recommended:**
-- fd - faster file finding for Telescope
+- fd - faster file finding for the snacks picker
 - A Nerd Font - for icons (nvim-web-devicons)
 
 ### Normal User Installation
@@ -78,7 +78,7 @@ mkdir -p ~/.config/nvim/lua/plugins
 # Copy only:
 # - init.lua (base settings)
 # - lua/plugins/lsp.lua
-# - lua/plugins/editor.lua (without Telescope if no ripgrep)
+# - lua/plugins/editor.lua
 # - lua/user/ directory
 
 # Skip: ui.lua, git.lua, coding.lua (except treesitter basics)
@@ -90,19 +90,26 @@ mkdir -p ~/.config/nvim/lua/plugins
 ~/.config/nvim/
 ├── init.lua                    # Main entry point, settings, keymaps
 ├── lazy-lock.json              # Plugin version lock file
+├── lsp/                        # Per-server vim.lsp configs
 ├── lua/
-│   ├── config/
-│   │   └── project.lua         # Project-specific overrides
+│   ├── lsp_tsc.lua             # Native tsc (>= 7) resolution
+│   ├── modes/
+│   │   ├── project.lua         # Project mode (init.lua + overrides)
+│   │   └── reader.lua          # Plugin-free pager (nvim -u)
 │   ├── plugins/
 │   │   ├── init.lua            # Plugin loader (imports all modules)
-│   │   ├── ui.lua              # UI plugins (tree, statusline, theme)
-│   │   ├── lsp.lua             # LSP servers and Mason
-│   │   ├── editor.lua          # Core editing (cmp, telescope, sessions)
+│   │   ├── ui.lua              # UI plugins (tree, theme, snacks)
+│   │   ├── lsp.lua             # Mason
+│   │   ├── editor.lua          # Core editing (completion, pairs, surround)
 │   │   ├── git.lua             # Git integration (gitsigns, diffview)
 │   │   └── coding.lua          # Language-specific (treesitter, etc)
 │   └── user/
+│       ├── lsp.lua             # Native LSP setup (diagnostics, keymaps, servers)
+│       ├── markdown.lua        # Tabs in fenced code, spaces elsewhere
+│       ├── separator_hover.lua # Zen mode: separators drawn on hover
 │       ├── tabnames.lua        # Custom tab naming
-│       └── treepath.lua        # Tree navigation helpers
+│       ├── image.lua           # Image viewer (chafa)
+│       └── reader/             # Pager helpers for reader mode
 └── README.md                   # This file
 ```
 
@@ -119,12 +126,14 @@ mkdir -p ~/.config/nvim/lua/plugins
 - `<C-s>` - Save (normal and insert mode)
 - `<leader>y` - Yank entire buffer to clipboard
 
-### Fuzzy Finding (Telescope)
+### Fuzzy Finding (snacks picker)
 - `<leader>ff` - Find files
 - `<leader>fg` - Live grep (search in files)
 - `<leader>fb` - List buffers
 - `<leader>fh` - Search help tags
 - `<leader>fr` - Recent files
+- `<leader>rf` - Rename file (LSP-aware)
+- `<leader>bd` - Delete buffer (keep layout)
 
 ### File Tree (NvimTree)
 - `<F4>` - Toggle file tree
@@ -149,7 +158,7 @@ mkdir -p ~/.config/nvim/lua/plugins
 
 ### LSP & Diagnostics
 - `K` - Hover documentation
-- `gl` or `<leader>d` - Show diagnostics float
+- `gl` - Show diagnostics float
 - `gd` - Go to definition
 - `gi` - Go to implementation
 - `gD` - Go to declaration
@@ -207,9 +216,9 @@ mkdir -p ~/.config/nvim/lua/plugins
 - Why: Modern NERDTree replacement with git integration
 - Usage: `<F4>` to toggle, `o` to open, `C` to cd into folder
 
-**telescope.nvim**
-- What: Fuzzy finder for files, grep, buffers, etc.
-- Why: Essential for fast navigation in projects
+**snacks.nvim**
+- What: Picker, notifier, bigfile/quickfile, word highlights, vim.ui.input
+- Why: One fast plugin instead of several
 - Usage: `<leader>ff` files, `<leader>fg` grep, `<leader>fb` buffers
 
 **lualine.nvim**
@@ -221,11 +230,6 @@ mkdir -p ~/.config/nvim/lua/plugins
 - What: Dark color scheme
 - Why: Easy on the eyes, good contrast
 - Usage: Loaded automatically
-
-**nvim-notify**
-- What: Notification manager
-- Why: Non-intrusive notifications
-- Usage: Automatic for all vim.notify() calls
 
 **nvim-colorizer.lua**
 - What: Highlights color codes (#ff0000, etc.)
@@ -392,7 +396,7 @@ vim.opt.tabstop = 4
 vim.opt.expandtab = true
 ```
 
-Or use `lua/config/project.lua` for another config directory.
+Or use `lua/modes/project.lua` for another config directory.
 
 ## Troubleshooting
 
@@ -411,9 +415,9 @@ Or use `lua/config/project.lua` for another config directory.
 2. Reinstall: `:TSInstall! <language>`
 3. Check `:checkhealth nvim-treesitter`
 
-### Telescope Errors
+### Picker Errors
 1. Install ripgrep: `sudo pacman -S ripgrep` (Arch) or equivalent
-2. Check `:checkhealth telescope`
+2. Check `:checkhealth snacks`
 
 ### "No such file" on nvim-tree
 Issue: Plugin not loaded yet
