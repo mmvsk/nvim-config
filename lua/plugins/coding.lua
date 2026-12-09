@@ -35,6 +35,7 @@ return {
 			}
 
 			vim.api.nvim_create_autocmd("FileType", {
+				group = vim.api.nvim_create_augroup("TreesitterStart", { clear = true }),
 				callback = function(args)
 					local buf = args.buf
 					-- Defer large-file handling to snacks.bigfile (sets vim.b.bigfile at BufReadPre)

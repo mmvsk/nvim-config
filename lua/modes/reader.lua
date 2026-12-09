@@ -6,9 +6,7 @@
 vim.g.mapleader = ","
 vim.g.maplocalleader = "_"
 
--- Encoding & shell
-vim.opt.fileencoding = "utf-8"
-vim.opt.fileencodings = { "utf-8", "ucs-bom", "default", "latin1" }
+-- Shell
 vim.opt.shell = "/bin/bash"
 
 -- Performance
@@ -45,8 +43,6 @@ vim.opt.wrap = false
 vim.opt.linebreak = true  -- applies when wrap is toggled on
 vim.opt.hlsearch = true
 vim.opt.incsearch = true
-vim.opt.ignorecase = false
-vim.opt.smartcase = true
 vim.opt.splitbelow = true
 vim.opt.splitright = true
 vim.opt.sidescrolloff = 4
@@ -110,7 +106,9 @@ map("n", "<A-ScrollWheelUp>", "5zh", opts)
 map("n", "<A-ScrollWheelDown>", "5zl", opts)
 
 -- Autocmd: process buffer on enter
+local reader = vim.api.nvim_create_augroup("Reader", { clear = true })
 vim.api.nvim_create_autocmd({ "VimEnter", "BufWinEnter" }, {
+	group = reader,
 	callback = function()
 		-- Check for ANSI escapes and apply highlights
 		local util = require("user.reader.util")
@@ -127,6 +125,7 @@ vim.api.nvim_create_autocmd({ "VimEnter", "BufWinEnter" }, {
 
 -- Cleanup tmpfile on exit
 vim.api.nvim_create_autocmd("VimLeavePre", {
+	group = reader,
 	callback = function()
 		local tmpfile = vim.env.NVIM_PAGER_TMPFILE
 		if tmpfile and tmpfile ~= "" then

@@ -19,6 +19,7 @@ return {
 			-- Only track last active window if NOT using window picker
 			if not use_window_picker then
 				vim.api.nvim_create_autocmd("WinLeave", {
+					group = vim.api.nvim_create_augroup("NvimTreeLastWindow", { clear = true }),
 					callback = function()
 						local ft = vim.bo.filetype
 						if ft ~= "NvimTree" then
@@ -80,11 +81,12 @@ return {
 					local api = require("nvim-tree.api")
 					local opts = { buf = bufnr, noremap = true, silent = true }
 
-					if use_window_picker then
-						-- Use default behavior with A/B/C prompt
-						vim.keymap.set("n", "o", api.node.open.edit, opts)
-						vim.keymap.set("n", "<2-LeftMouse>", api.node.open.edit, opts)
-					else
+					-- Defaults first; the maps below override some of them
+					api.map.on_attach.default(bufnr)
+
+					-- The picker (A/B/C prompt) works with the default open maps; without it,
+					-- open in the last active window instead
+					if not use_window_picker then
 						-- Custom function to open file in last active window
 						local function open_in_last_active()
 							local node = api.tree.get_node_under_cursor()

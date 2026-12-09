@@ -7,6 +7,41 @@ if lsp_disabled then
 	return {}
 end
 
+local function builtin_gf()
+	if not pcall(vim.cmd.normal, { "gf", bang = true }) then
+		vim.notify("No file found under cursor", vim.log.levels.WARN)
+	end
+end
+
+-- gf jumps to the LSP definition (so import specifiers resolve the way the
+-- server does), else falls back to builtin gf. Takes the first location any
+-- server returns: a Location, Location[] or LocationLink[].
+local function goto_file()
+	local method = "textDocument/definition"
+	if #vim.lsp.get_clients({ bufnr = 0, method = method }) == 0 then
+		return builtin_gf()
+	end
+
+	vim.lsp.buf_request_all(0, method, function(client)
+		return vim.lsp.util.make_position_params(0, client.offset_encoding)
+	end, function(results)
+		for client_id, response in pairs(results) do
+			local location = response.result
+			if vim.islist(location) then
+				location = location[1]
+			end
+
+			if location then
+				local client = assert(vim.lsp.get_client_by_id(client_id))
+				vim.lsp.util.show_document(location, client.offset_encoding, { focus = true })
+				return
+			end
+		end
+
+		builtin_gf()
+	end)
+end
+
 return {
 	-- LSP installer (install servers with :Mason)
 	{
@@ -41,20 +76,7 @@ return {
 
 					vim.keymap.set("n", "gd", vim.lsp.buf.definition, vim.tbl_extend("force", opts, { desc = "Go to definition" }))
 
-					-- Go to file - tries LSP definition first, falls back to default gf
-					vim.keymap.set("n", "gf", function()
-						local params = vim.lsp.util.make_position_params(0, "utf-8")
-						vim.lsp.buf_request(0, "textDocument/definition", params, function(err, result)
-							if err or not result or vim.tbl_isempty(result) then
-								local ok_gf, _ = pcall(vim.cmd, "normal! gf")
-								if not ok_gf then
-									vim.notify("No file found under cursor", vim.log.levels.WARN)
-								end
-							else
-								vim.lsp.util.show_document(result[1], "utf-8", { focus = true })
-							end
-						end)
-					end, vim.tbl_extend("force", opts, { desc = "Go to file (LSP-aware)" }))
+					vim.keymap.set("n", "gf", goto_file, vim.tbl_extend("force", opts, { desc = "Go to file (LSP-aware)" }))
 
 					vim.keymap.set("n", "gD", vim.lsp.buf.declaration, vim.tbl_extend("force", opts, { desc = "Go to declaration" }))
 					vim.keymap.set("n", "<leader>rn", vim.lsp.buf.rename, vim.tbl_extend("force", opts, { desc = "Rename symbol" }))

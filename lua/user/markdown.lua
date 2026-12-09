@@ -1,7 +1,7 @@
 -- Markdown code block indent: use tabs in fenced code blocks, spaces elsewhere
 -- Controlled by vim.g.markdown_code_block_indent (set in init.lua)
-
-local last_code_block_state = nil
+-- vim.b.md_in_code_block caches which settings are applied, so they're only
+-- rewritten when the cursor crosses a fence
 
 local function in_code_block()
 	local ok, parser = pcall(vim.treesitter.get_parser, 0)
@@ -22,8 +22,8 @@ local function update_md_indent()
 	if not vim.g.markdown_code_block_indent then return end
 
 	local is_code = in_code_block()
-	if is_code == last_code_block_state then return end
-	last_code_block_state = is_code
+	if is_code == vim.b.md_in_code_block then return end
+	vim.b.md_in_code_block = is_code
 
 	if is_code then
 		vim.opt_local.expandtab = false
@@ -38,10 +38,13 @@ local function update_md_indent()
 	end
 end
 
+local group = vim.api.nvim_create_augroup("MarkdownIndent", { clear = true })
+
 vim.api.nvim_create_autocmd("FileType", {
+	group = group,
 	pattern = "markdown",
 	callback = function()
-		last_code_block_state = nil
+		vim.b.md_in_code_block = false
 		vim.opt_local.tabstop = 4
 		vim.opt_local.shiftwidth = 4
 		vim.opt_local.softtabstop = 4
@@ -53,10 +56,12 @@ vim.api.nvim_create_autocmd("FileType", {
 	end,
 })
 
-vim.api.nvim_create_autocmd({ "CursorHold", "InsertLeave" }, {
+-- The settings matter when typing starts, so InsertEnter (not InsertLeave, which
+-- only reflects where typing stopped); CursorHold keeps >> and << in step
+vim.api.nvim_create_autocmd({ "CursorHold", "InsertEnter" }, {
+	group = group,
 	callback = function()
 		if vim.bo.filetype ~= "markdown" then return end
-		last_code_block_state = nil
 		update_md_indent()
 	end,
 })

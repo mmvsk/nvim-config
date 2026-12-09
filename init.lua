@@ -38,9 +38,7 @@ if vim.g.is_root then
 	vim.opt.shadafile = "NONE" -- Don't save command history
 end
 
--- Encoding & shell
-vim.opt.fileencoding = "utf-8"
-vim.opt.fileencodings = { "utf-8", "ucs-bom", "default", "latin1" }
+-- Shell
 vim.opt.shell = "/bin/bash"
 
 -- Performance
@@ -101,8 +99,6 @@ vim.opt.laststatus = 0 -- statusline (airline/lualine): 0 no show, 2 = different
 vim.opt.cmdheight = 1
 
 -- Search
-vim.opt.ignorecase = false
-vim.opt.smartcase = true
 vim.opt.incsearch = true
 vim.opt.hlsearch = false
 vim.opt.wrap = false
@@ -130,6 +126,7 @@ vim.opt.clipboard = "unnamedplus"
 
 -- Restore last cursor position
 vim.api.nvim_create_autocmd("BufReadPost", {
+	group = vim.api.nvim_create_augroup("RestoreCursor", { clear = true }),
 	callback = function()
 		local pos = vim.fn.line([['"]])
 		if pos > 1 and pos <= vim.fn.line("$") then
@@ -139,7 +136,9 @@ vim.api.nvim_create_autocmd("BufReadPost", {
 })
 
 -- Default empty buffers to markdown (for quick notes)
+local scratch_markdown = vim.api.nvim_create_augroup("ScratchMarkdown", { clear = true })
 vim.api.nvim_create_autocmd("BufEnter", {
+	group = scratch_markdown,
 	callback = function()
 		if vim.fn.bufname() == "" and vim.bo.filetype == "" and vim.bo.buftype == "" then
 			vim.b.auto_markdown = true
@@ -151,6 +150,7 @@ vim.api.nvim_create_autocmd("BufEnter", {
 -- Re-detect filetype when saving a previously unnamed markdown buffer
 -- (e.g. empty scratch → save as .txt → should become text, not stay markdown)
 vim.api.nvim_create_autocmd("BufWritePost", {
+	group = scratch_markdown,
 	callback = function()
 		if vim.b.auto_markdown then
 			vim.b.auto_markdown = nil
@@ -172,11 +172,11 @@ vim.keymap.set('n', 'k',  [[v:count == 0 ? 'gk' : 'k']], { expr = true, silent =
 vim.keymap.set('n', '<Down>', [[v:count == 0 ? 'gj' : 'j']], { expr = true, silent = true })
 vim.keymap.set('n', '<Up>',   [[v:count == 0 ? 'gk' : 'k']], { expr = true, silent = true })
 
--- Optional: Apply to visual/operator-pending modes too
-vim.keymap.set('v', 'j',  [[v:count == 0 ? 'gj' : 'j']], { expr = true, silent = true })
-vim.keymap.set('v', 'k',  [[v:count == 0 ? 'gk' : 'k']], { expr = true, silent = true })
-vim.keymap.set('v', '<Down>', [[v:count == 0 ? 'gj' : 'j']], { expr = true, silent = true })
-vim.keymap.set('v', '<Up>',   [[v:count == 0 ? 'gk' : 'k']], { expr = true, silent = true })
+-- Same in visual mode (x, not v: v would also hit Select mode, e.g. inside snippets)
+vim.keymap.set('x', 'j',  [[v:count == 0 ? 'gj' : 'j']], { expr = true, silent = true })
+vim.keymap.set('x', 'k',  [[v:count == 0 ? 'gk' : 'k']], { expr = true, silent = true })
+vim.keymap.set('x', '<Down>', [[v:count == 0 ? 'gj' : 'j']], { expr = true, silent = true })
+vim.keymap.set('x', '<Up>',   [[v:count == 0 ? 'gk' : 'k']], { expr = true, silent = true })
 
 -- Show diagnostics on hover (manual with gl or <leader>d, automatic is too slow)
 vim.o.updatetime = 300
@@ -227,7 +227,7 @@ map("n", "<leader>Q", ":qa<CR>", { silent = true })
 map("n", "<leader>-", "<C-w>s")
 map("n", "<leader>\\", "<C-w>v")
 map("n", "<C-s>", ":w<CR>", { silent = true })
-map("i", "<C-s>", "<Esc>:w<CR>a", { silent = true })
+map("i", "<C-s>", "<Cmd>w<CR>")
 map("n", "<leader><space>", ":nohlsearch<CR>", { silent = true })
 
 -- Navigation & splits
@@ -252,12 +252,12 @@ map("i", "<A-ScrollWheelUp>", "<C-o>5zh", { silent = true })
 map("i", "<A-ScrollWheelDown>", "<C-o>5zl", { silent = true })
 
 -- indent selected keep selected
-map("v", "<", "<gv")
-map("v", ">", ">gv")
+map("x", "<", "<gv")
+map("x", ">", ">gv")
 
 -- Comment line/selection (uses native gc/gcc)
 map("n", "<leader>c", "gcc", { remap = true, silent = true, desc = "Comment line" })
-map("v", "<leader>c", "gc", { remap = true, silent = true, desc = "Comment selection" })
+map("x", "<leader>c", "gc", { remap = true, silent = true, desc = "Comment selection" })
 
 -- Wrap current line at 80 chars at the last space (useful for markdown paragraphs)
 map("n", "<F1>", "081l?\\s\\+<CR>cw<CR><esc>", { silent = true })
@@ -269,13 +269,13 @@ map("n", "<leader>y", ":%y+<CR>", { silent = true, desc = "Yank entire buffer" }
 
 
 -- Format substitutions for 2, 4, 8 spaces to tabs — visual and normal mode
-map("v", "<leader>f", ":s/  /\\t/ge<CR>:'<,'>s/'/\"/ge<CR>", { silent = true })
+map("x", "<leader>f", ":s/  /\\t/ge<CR>:'<,'>s/'/\"/ge<CR>", { silent = true })
 map("n", "<leader>f", ":s/  /\\t/ge<CR>:s/'/\"/ge<CR>", { silent = true })
-map("v", "<leader>2f", ":s/  /\\t/ge<CR>:'<,'>s/'/\"/ge<CR>", { silent = true })
+map("x", "<leader>2f", ":s/  /\\t/ge<CR>:'<,'>s/'/\"/ge<CR>", { silent = true })
 map("n", "<leader>2f", ":s/  /\\t/ge<CR>:s/'/\"/ge<CR>", { silent = true })
-map("v", "<leader>4f", ":s/    /\\t/ge<CR>:'<,'>s/'/\"/ge<CR>", { silent = true })
+map("x", "<leader>4f", ":s/    /\\t/ge<CR>:'<,'>s/'/\"/ge<CR>", { silent = true })
 map("n", "<leader>4f", ":s/    /\\t/ge<CR>:s/'/\"/ge<CR>", { silent = true })
-map("v", "<leader>8f", ":s/        /\\t/ge<CR>:'<,'>s/'/\"/ge<CR>", { silent = true })
+map("x", "<leader>8f", ":s/        /\\t/ge<CR>:'<,'>s/'/\"/ge<CR>", { silent = true })
 map("n", "<leader>8f", ":s/        /\\t/ge<CR>:s/'/\"/ge<CR>", { silent = true })
 -- Format whole file: 2 spaces to tabs + single to double quotes
 map("n", "<leader>F", ":%s/  /\\t/ge<CR>:%s/'/\"/ge<CR>", { silent = true })
