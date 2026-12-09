@@ -82,18 +82,11 @@ vim.opt.listchars = {
 	precedes = "◂",
 }
 
--- Zen mode: Hide window separators and tildes
+-- Zen mode: blank separators, drawn only on mouse hover (background can't mark borders when transparent), hide tildes
 if vim.g.zen_mode then
-	vim.opt.fillchars = {
-		vert = " ",
-		vertleft = " ",
-		vertright = " ",
-		horiz = " ",
-		horizup = " ",
-		horizdown = " ",
-		verthoriz = " ",
-		eob = " ",
-	}
+	local separator_hover = require("user.separator_hover")
+	vim.opt.fillchars = separator_hover.blank
+	separator_hover.setup()
 end
 
 vim.opt.splitbelow = true

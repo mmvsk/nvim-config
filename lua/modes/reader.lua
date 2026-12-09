@@ -59,7 +59,7 @@ if vim.uv.fs_stat(theme_path) then
 	vim.opt.rtp:prepend(theme_path)
 	local ok, onedark = pcall(require, "onedark")
 	if ok then
-		onedark.setup({ style = "dark" })
+		onedark.setup({ style = "dark", transparent = true })
 		onedark.load()
 	end
 end

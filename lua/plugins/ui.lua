@@ -160,78 +160,45 @@ return {
 		config = function()
 			require("onedark").setup {
 				style = "dark",
+				transparent = true,
 				lualine = { transparent = true },
 			}
 
 			require("onedark").load()
 
-			-- Zen mode: dim inactive windows and cleaner UI
+			-- Zen mode: cleaner UI. Transparent mode already clears Normal, NvimTree and
+			-- WinSeparator backgrounds; only override what it leaves opaque or loud.
 			if vim.g.zen_mode then
-				-- Style colorcolumn as a subtle line (very slight background difference)
+				-- A background is the only way to draw colorcolumn; keep it fainter than CursorLine
 				vim.api.nvim_set_hl(0, "ColorColumn", { bg = "#2c313a" })
 
-				-- Style tabline to match file tree background
-				local tab_bg = "#21252b"
-				vim.api.nvim_set_hl(0, "TabLineFill", { bg = tab_bg }) -- Tab bar background
-				vim.api.nvim_set_hl(0, "TabLine", { fg = "#5c6370", bg = tab_bg }) -- Inactive tabs (dimmer text)
-				vim.api.nvim_set_hl(0, "TabLineSel", { fg = "#abb2bf", bg = tab_bg, bold = true }) -- Active tab (brighter text)
+				-- Tabline: no bar, tabs told apart by text alone
+				vim.api.nvim_set_hl(0, "TabLineFill", {})
+				vim.api.nvim_set_hl(0, "TabLine", { fg = "#5c6370" })
+				vim.api.nvim_set_hl(0, "TabLineSel", { fg = "#abb2bf", bold = true })
 
-				-- Dim inactive windows
-				-- Active window bg: #282c34, File tree bg: #21252b
-				-- Using #262a31 (slightly darker than active)
-				local inactive_bg = "#262a31"
-				--local inactive_bg = "#23272e"
-
-				-- Get foreground colors to preserve them
-				local linenr_fg = vim.api.nvim_get_hl(0, { name = "LineNr" }).fg
-				local winsep_fg = vim.api.nvim_get_hl(0, { name = "WinSeparator" }).fg
-				if not winsep_fg then
-					winsep_fg = vim.api.nvim_get_hl(0, { name = "VertSplit" }).fg
+				-- Status lines: no bar either, separator_hover draws them as separators. Only
+				-- bg goes: if both groups matched, Neovim would fill the current one with "^"
+				for _, group in ipairs({ "StatusLine", "StatusLineNC" }) do
+					vim.api.nvim_set_hl(0, group, { fg = vim.api.nvim_get_hl(0, { name = group }).fg })
 				end
 
-				-- Define highlight groups for inactive windows
-				vim.api.nvim_set_hl(0, "InactiveWindow", { bg = inactive_bg })
-				vim.api.nvim_set_hl(0, "InactiveLineNr", { fg = linenr_fg, bg = inactive_bg })
-				vim.api.nvim_set_hl(0, "InactiveEndOfBuffer", { fg = inactive_bg, bg = inactive_bg }) -- Hide tildes
-				vim.api.nvim_set_hl(0, "InactiveCursorLine", { bg = inactive_bg }) -- Hide cursorline
-				vim.api.nvim_set_hl(0, "InactiveCursorColumn", { bg = inactive_bg }) -- Hide cursorcolumn
-				vim.api.nvim_set_hl(0, "InactiveColorColumn", { bg = inactive_bg }) -- Hide colorcolumn
-
-				-- Set all window separators to use inactive background
-				vim.api.nvim_set_hl(0, "WinSeparator", { fg = winsep_fg, bg = inactive_bg })
-				vim.api.nvim_set_hl(0, "VertSplit", { fg = winsep_fg, bg = inactive_bg })
-
-				-- Keep NvimTree darker background for all areas
-				local tree_bg = "#21252b"
-				vim.api.nvim_set_hl(0, "NvimTreeNormal", { bg = tree_bg })
-				vim.api.nvim_set_hl(0, "NvimTreeEndOfBuffer", { fg = tree_bg, bg = tree_bg })
-				vim.api.nvim_set_hl(0, "NvimTreeSignColumn", { bg = tree_bg })
-				vim.api.nvim_set_hl(0, "NvimTreeWinSeparator", { fg = winsep_fg, bg = tree_bg })
-
-				-- Set up window highlighting for inactive windows
-				local nvimtree_hl = "Normal:NvimTreeNormal,EndOfBuffer:NvimTreeEndOfBuffer,SignColumn:NvimTreeSignColumn,WinSeparator:NvimTreeWinSeparator,VertSplit:NvimTreeWinSeparator"
-
-				vim.api.nvim_create_autocmd({ "WinEnter", "BufEnter" }, {
-					callback = function()
-						if vim.bo.filetype == "NvimTree" then
-							vim.wo.winhighlight = nvimtree_hl
-						else
-							vim.wo.winhighlight = ""
-						end
-					end,
-				})
-
-				vim.api.nvim_create_autocmd({ "WinLeave", "BufLeave" }, {
-					callback = function()
-						if vim.bo.filetype == "NvimTree" then
-							vim.wo.winhighlight = nvimtree_hl
-						else
-							vim.wo.winhighlight = "Normal:InactiveWindow,NormalNC:InactiveWindow,SignColumn:InactiveWindow,LineNr:InactiveLineNr,CursorLineNr:InactiveLineNr,FoldColumn:InactiveWindow,EndOfBuffer:InactiveEndOfBuffer,CursorLine:InactiveCursorLine,CursorColumn:InactiveCursorColumn,ColorColumn:InactiveColorColumn"
-						end
-					end,
-				})
+				-- onedark hides the tree's separator; zen draws it like every other one
+				vim.api.nvim_set_hl(0, "NvimTreeWinSeparator", { link = "WinSeparator" })
 			end
 		end,
+	},
+
+	-- Zen mode: dim inactive windows by fading their text (backgrounds stay transparent)
+	{
+		"TaDaa/vimade",
+		cond = vim.g.zen_mode == true,
+		event = "VeryLazy",
+		opts = {
+			ncmode = "windows",
+			fadelevel = 0.7,
+			basebg = "#282c34", -- onedark bg0: what fades blend towards when Normal has no bg
+		},
 	},
 
 	-- QoL: notifier, picker, and on-demand utilities (snacks)
