@@ -67,7 +67,7 @@ cp -r /path/to/nvim ~/.config/nvim
 # Edit ~/.config/nvim/init.lua and set:
 # vim.g.minimal_mode = true
 
-# This skips UI plugins (nvim-tree, lualine, themes, etc.)
+# This skips UI plugins (nvim-tree, themes, snacks, etc.)
 ```
 
 #### Option 3: Server-specific config
@@ -90,7 +90,7 @@ mkdir -p ~/.config/nvim/lua/plugins
 ~/.config/nvim/
 ├── init.lua                    # Main entry point, settings, keymaps
 ├── lazy-lock.json              # Plugin version lock file
-├── lsp/                        # Per-server vim.lsp configs
+├── after/lsp/                  # Overrides for nvim-lspconfig's server configs
 ├── lua/
 │   ├── lsp_tsc.lua             # Native tsc (>= 7) resolution
 │   ├── modes/
@@ -99,7 +99,7 @@ mkdir -p ~/.config/nvim/lua/plugins
 │   ├── plugins/
 │   │   ├── init.lua            # Plugin loader (imports all modules)
 │   │   ├── ui.lua              # UI plugins (tree, theme, snacks)
-│   │   ├── lsp.lua             # Mason
+│   │   ├── lsp.lua             # Mason, nvim-lspconfig
 │   │   ├── editor.lua          # Core editing (completion, pairs, surround)
 │   │   ├── git.lua             # Git integration (gitsigns, diffview)
 │   │   └── coding.lua          # Language-specific (treesitter, etc)
@@ -221,11 +221,6 @@ mkdir -p ~/.config/nvim/lua/plugins
 - Why: One fast plugin instead of several
 - Usage: `<leader>ff` files, `<leader>fg` grep, `<leader>fb` buffers
 
-**lualine.nvim**
-- What: Fast statusline
-- Why: Shows file info, git branch, LSP status
-- Usage: Automatic, always visible at bottom
-
 **onedark.nvim**
 - What: Dark color scheme
 - Why: Easy on the eyes, good contrast
@@ -244,9 +239,9 @@ mkdir -p ~/.config/nvim/lua/plugins
 - Usage: `:Mason` to open, auto-installs configured servers
 
 **nvim-lspconfig**
-- What: LSP client configurations
-- Why: Native Neovim LSP support
-- Usage: Automatic, provides completions, diagnostics, goto definition
+- What: Server configs (`lsp/<name>.lua`, data only) for native `vim.lsp`
+- Why: Maintained defaults; `after/lsp/` holds the local overrides
+- Usage: Automatic; servers enabled in `lua/user/lsp.lua` when installed
 
 **nvim-cmp**
 - What: Autocompletion engine
@@ -283,7 +278,7 @@ mkdir -p ~/.config/nvim/lua/plugins
 **vim-abolish**
 - What: Smart substitution and case coercion
 - Why: Case-preserving search/replace
-- Usage: `:%S/old/new/g` for smart replace
+- Usage: `:%S/old/new/g` for smart replace (loads on `:S`, `:Subvert`, `:Abolish`)
 
 **vim-easy-align**
 - What: Text alignment

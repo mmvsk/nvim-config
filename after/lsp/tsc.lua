@@ -1,9 +1,9 @@
--- Native TypeScript LSP: tsc 7+ (the Go compiler) via the hidden
--- `--lsp --stdio` protocol. tsc is enabled unconditionally; `root_dir`
--- decides per project whether to attach: it declines (Deno project, or no
--- native tsc >= 7 resolvable) by returning without calling on_dir, so cmd
--- only ever runs with a confirmed native tsc. Per root, a local
--- node_modules tsc (>= 7) is preferred, falling back to the global on PATH.
+-- Overrides lspconfig's tsc (native TypeScript 7+ via `--lsp --stdio`) to
+-- resolve the binary with lsp_tsc, which reads versions from package.json
+-- instead of spawning `tsc --version` per root, and warns once per root.
+-- `root_dir` decides per project whether to attach: it declines (Deno
+-- project, or no native tsc >= 7 resolvable) by returning without calling
+-- on_dir, so cmd only ever runs with a confirmed native tsc.
 local tsc = require("lsp_tsc")
 
 -- Roots already warned about (no native tsc), so we notify at most once each.
@@ -15,7 +15,6 @@ return {
 		local cmd = tsc.resolve((config or {}).root_dir)
 		return vim.lsp.rpc.start({ cmd, "--lsp", "--stdio" }, dispatchers)
 	end,
-	filetypes = { "javascript", "javascriptreact", "typescript", "typescriptreact" },
 	root_dir = function(bufnr, on_dir)
 		local root_markers = {
 			{ "package-lock.json", "yarn.lock", "pnpm-lock.yaml", "bun.lockb", "bun.lock" },
@@ -46,19 +45,4 @@ return {
 		end
 		on_dir(root)
 	end,
-	settings = {
-		typescript = {
-			inlayHints = {
-				parameterNames = {
-					enabled = "literals",
-					suppressWhenArgumentMatchesName = true,
-				},
-				parameterTypes = { enabled = true },
-				variableTypes = { enabled = true },
-				propertyDeclarationTypes = { enabled = true },
-				functionLikeReturnTypes = { enabled = true },
-				enumMemberValues = { enabled = true },
-			},
-		},
-	},
 }

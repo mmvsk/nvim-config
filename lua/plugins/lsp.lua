@@ -1,5 +1,6 @@
--- LSP plugins: Mason installs servers. The native vim.lsp setup itself lives
--- in lua/user/lsp.lua, loaded from init.lua once plugins are in place.
+-- LSP plugins: Mason installs servers, nvim-lspconfig supplies server configs
+-- (lsp/<name>.lua, data only). The native vim.lsp setup itself lives in
+-- lua/user/lsp.lua, loaded from init.lua once plugins are in place.
 
 if vim.g.lsp_disabled then
 	return {}
@@ -12,4 +13,6 @@ return {
 		build = ":MasonUpdate",
 		opts = {},
 	},
+
+	{ "neovim/nvim-lspconfig" },
 }

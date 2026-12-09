@@ -1,4 +1,4 @@
--- UI Plugins: file tree, statusline, themes, notifications
+-- UI Plugins: file tree, themes, notifications
 -- Skip on servers or when vim.g.minimal_mode is set
 
 if vim.g.minimal_mode then
@@ -132,28 +132,6 @@ return {
 		end,
 	},
 
-	-- Statusline
-	{
-		"nvim-lualine/lualine.nvim",
-		event = "BufReadPost",  -- Load after first buffer is read, not on VeryLazy
-		dependencies = { "nvim-tree/nvim-web-devicons" },
-		config = function()
-			require("lualine").setup({
-				options = {
-					theme = "onedark",
-					icons_enabled = true,
-					globalstatus = true,
-					disabled_filetypes = {
-						statusline = {
-							"NvimTree",
-							"neo-tree",
-						},
-					},
-				},
-			})
-		end
-	},
-
 	-- Theme
 	{
 		"navarasu/onedark.nvim",
@@ -163,7 +141,6 @@ return {
 			require("onedark").setup {
 				style = "dark",
 				transparent = true,
-				lualine = { transparent = true },
 			}
 
 			require("onedark").load()
@@ -235,7 +212,7 @@ return {
 
 	-- Color highlighter (CSS/SCSS/SASS only)
 	{
-		"NvChad/nvim-colorizer.lua",
+		"catgoose/nvim-colorizer.lua",
 		ft = { "css", "scss", "sass" },
 		config = function()
 			require("colorizer").setup({

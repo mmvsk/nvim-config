@@ -63,7 +63,7 @@ return {
 	-- Note: padding is controlled by commentstring (e.g. "// %s" = space, "//%s" = no space)
 
 	-- :%S for smart case-preserving substitution
-	{ "tpope/vim-abolish" },
+	{ "tpope/vim-abolish", cmd = { "S", "Subvert", "Abolish" } },
 
 	-- Alignment (ga in visual mode)
 	{
