@@ -147,6 +147,7 @@ vim.keymap.set('x', '<Up>',   [[v:count == 0 ? 'gk' : 'k']], { expr = true, sile
 -- Show diagnostics on demand (automatic on hover is too slow)
 vim.o.updatetime = 300
 vim.keymap.set("n", "gl", vim.diagnostic.open_float, { desc = "Show diagnostic" })
+vim.keymap.set("n", "<leader>d", vim.diagnostic.open_float, { desc = "Show diagnostic" })
 
 -- Bun shebang → typescript
 vim.filetype.add({
