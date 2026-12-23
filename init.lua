@@ -264,24 +264,54 @@ vim.api.nvim_create_autocmd("FileType", {
 
 require("user.image")
 
--- Plugins are only ever installed by :LiteInstall. A plain start stays offline,
--- skips whatever is missing and leaves the lockfile alone.
+-- Plugins are only ever installed by :LiteInstall. A plain start skips whatever
+-- is missing and leaves the lockfile alone.
 vim.api.nvim_create_user_command("LiteInstall", function()
 	local command = { vim.v.progpath, "-l", vim.fn.stdpath("config") .. "/install.lua" }
 	vim.cmd("botright split | terminal " .. table.concat(vim.tbl_map(vim.fn.shellescape, command), " "))
+	vim.cmd("normal! G") -- follow the output
+	vim.cmd.wincmd("p")
 end, { desc = "Install plugins at their locked versions" })
 
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
-if vim.uv.fs_stat(lazypath .. "/lua/lazy/init.lua") then
+local has_lazy = vim.uv.fs_stat(lazypath .. "/lua/lazy/init.lua") ~= nil
+local missing = not has_lazy
+if has_lazy then
 	vim.opt.rtp:prepend(lazypath)
 	require("lazy").setup("plugins", {
 		defaults = {
 			cond = function(plugin)
-				return vim.uv.fs_stat(plugin.dir) ~= nil and vim.uv.fs_stat(plugin.dir .. ".cloning") == nil
+				local installed = vim.uv.fs_stat(plugin.dir) ~= nil and vim.uv.fs_stat(plugin.dir .. ".cloning") == nil
+				missing = missing or not installed
+				return installed
 			end,
 		},
 		install = { missing = false },
 		rocks = { enabled = false },
 		performance = { rtp = { paths = { "/usr/lib/nvim" } } }, -- Debian's bundled parsers
+	})
+end
+
+-- A first start with nothing to edit runs :LiteInstall; when there is something to
+-- edit, only mention it. Hooked on UIEnter, which headless runs never reach.
+if missing then
+	local group = vim.api.nvim_create_augroup("MissingPlugins", { clear = true })
+	local editing = vim.fn.argc() > 0
+	vim.api.nvim_create_autocmd("StdinReadPre", {
+		group = group,
+		callback = function()
+			editing = true
+		end,
+	})
+	vim.api.nvim_create_autocmd("UIEnter", {
+		group = group,
+		once = true,
+		callback = vim.schedule_wrap(function()
+			if has_lazy or editing or vim.fn.bufname() ~= "" then
+				vim.notify("Plugins not installed, run :LiteInstall")
+			else
+				vim.cmd.LiteInstall()
+			end
+		end),
 	})
 end

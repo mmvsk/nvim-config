@@ -14,16 +14,28 @@ Needs git, and network access for the plugins only.
 
 ```bash
 git clone -b lite <repository> ~/.config/nvim
-nvim -l ~/.config/nvim/install.lua
+nvim
 ```
 
-The second command installs every plugin at its commit in `lazy-lock.json`. Run it
-again after pulling changes, or use `:LiteInstall` from inside Neovim, then
-restart. `:Lazy clean` removes plugins that are no longer used.
+The first start installs the plugins in a split, at their commits in
+`lazy-lock.json`; restart Neovim when it says so. To install without opening
+Neovim, run `nvim -l ~/.config/nvim/install.lua`.
 
-A plain start never installs anything, touches the network or writes the
-lockfile. Missing plugins are skipped: options and keymaps still work, with the
-built-in statusline and messages.
+Only a start with nothing to edit does that. With a file, piped input or just some
+plugins missing, Neovim says so and downloads nothing; run `:LiteInstall` when it
+suits. Until then missing plugins are skipped: options and keymaps still work,
+with the built-in statusline and messages.
+
+### Switching from another branch, or updating
+
+```bash
+cd ~/.config/nvim
+git fetch && git switch lite && git pull
+nvim -l install.lua
+```
+
+This moves the plugins to their locked commits. `:Lazy clean` then removes the
+ones no longer used.
 
 ### Updating plugins
 
@@ -38,7 +50,7 @@ sudo mkdir -p /root/.config
 sudo ln -s /home/YOUR_USERNAME/.config/nvim /root/.config/nvim
 ```
 
-Then run the install command as root too. Root is detected, and gets no undo
+Root gets its own copy of the plugins, on its first start. Root is detected, and gets no undo
 history or shada.
 
 ## Structure
@@ -46,7 +58,7 @@ history or shada.
 ```
 ~/.config/nvim/
 ├── init.lua                    # Settings, keymaps, completion, plugin loading
-├── install.lua                 # Plugin installer (:LiteInstall)
+├── install.lua                 # Plugin installer (first start, :LiteInstall)
 ├── lazy-lock.json              # Plugin versions, tested on 0.10.4
 └── lua/
     ├── modes/
