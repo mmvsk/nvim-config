@@ -13,5 +13,6 @@
   "nvim-web-devicons": { "branch": "master", "commit": "a4ae0b8c865d28e45eb364168ec0548cc54ab82b" },
   "onedark.nvim": { "branch": "master", "commit": "b011f0eb58f2ffb2d84dc10017e28f3adf6db5a3" },
   "vim-abolish": { "branch": "master", "commit": "dcbfe065297d31823561ba787f51056c147aa682" },
-  "vim-easy-align": { "branch": "master", "commit": "9815a55dbcd817784458df7a18acacc6f82b1241" }
+  "vim-easy-align": { "branch": "master", "commit": "9815a55dbcd817784458df7a18acacc6f82b1241" },
+  "vimade": { "branch": "master", "commit": "bc6e2d3031b81de39e7b48d20f62ea716a97446d" }
 }
