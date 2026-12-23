@@ -4,7 +4,7 @@ return {
 	-- Show git changes in gutter
 	{
 		"lewis6991/gitsigns.nvim",
-		event = { "BufReadPre", "BufNewFile" },
+		event = "VeryLazy", -- after first paint; attaches to the buffers already open
 		config = function()
 			require("gitsigns").setup {
 				signs = {
@@ -19,11 +19,10 @@ return {
 						vim.keymap.set(mode, lhs, rhs, { buffer = bufnr, desc = desc, silent = true })
 					end
 
-					map("n", "]g", require("gitsigns").next_hunk, "Next Git hunk")
-					map("n", "[g", require("gitsigns").prev_hunk, "Prev Git hunk")
+					map("n", "]g", function() require("gitsigns").nav_hunk("next") end, "Next Git hunk")
+					map("n", "[g", function() require("gitsigns").nav_hunk("prev") end, "Prev Git hunk")
 					map("n", "<leader>Gb", require("gitsigns").blame_line, "Blame line")
-					map("n", "<leader>Gs", require("gitsigns").stage_hunk, "Stage hunk")
-					map("n", "<leader>Gu", require("gitsigns").undo_stage_hunk, "Undo stage hunk")
+					map("n", "<leader>Gs", require("gitsigns").stage_hunk, "Stage/unstage hunk (toggle)")
 					map("n", "<leader>Gr", require("gitsigns").reset_hunk, "Reset hunk")
 				end,
 			}

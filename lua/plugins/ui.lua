@@ -1,9 +1,4 @@
--- UI Plugins: file tree, statusline, themes, notifications
--- Skip on servers or when vim.g.minimal_mode is set
-
-if vim.g.minimal_mode then
-	return {}
-end
+-- UI Plugins: file tree, statusline, theme, notifications
 
 return {
 	-- File tree (NERDTree replacement)
@@ -19,6 +14,7 @@ return {
 			-- Only track last active window if NOT using window picker
 			if not use_window_picker then
 				vim.api.nvim_create_autocmd("WinLeave", {
+					group = vim.api.nvim_create_augroup("NvimTreeLastWindow", { clear = true }),
 					callback = function()
 						local ft = vim.bo.filetype
 						if ft ~= "NvimTree" then
@@ -80,11 +76,12 @@ return {
 					local api = require("nvim-tree.api")
 					local opts = { buffer = bufnr, noremap = true, silent = true }
 
-					if use_window_picker then
-						-- Use default behavior with A/B/C prompt
-						vim.keymap.set("n", "o", api.node.open.edit, opts)
-						vim.keymap.set("n", "<2-LeftMouse>", api.node.open.edit, opts)
-					else
+					-- Defaults first; the maps below override some of them
+					api.map.on_attach.default(bufnr)
+
+					-- The picker (A/B/C prompt) works with the default open maps; without it,
+					-- open in the last active window instead
+					if not use_window_picker then
 						-- Custom function to open file in last active window
 						local function open_in_last_active()
 							local node = api.tree.get_node_under_cursor()
@@ -130,26 +127,21 @@ return {
 		end,
 	},
 
-	-- Statusline
+	-- Statusline, after first paint; blank until then rather than flashing the built-in one
 	{
 		"nvim-lualine/lualine.nvim",
-		event = "BufReadPost",  -- Load after first buffer is read, not on VeryLazy
+		event = "VeryLazy",
 		dependencies = { "nvim-tree/nvim-web-devicons" },
-		config = function()
-			require("lualine").setup({
-				options = {
-					theme = "onedark",
-					icons_enabled = true,
-					globalstatus = true,
-					disabled_filetypes = {
-						statusline = {
-							"NvimTree",
-							"neo-tree",
-						},
-					},
-				},
-			})
-		end
+		init = function()
+			vim.o.statusline = " "
+		end,
+		opts = {
+			options = {
+				theme = "onedark",
+				globalstatus = true,
+				disabled_filetypes = { statusline = { "NvimTree" } },
+			},
+		},
 	},
 
 	-- Theme
@@ -180,7 +172,6 @@ return {
 				-- Active window bg: #282c34, File tree bg: #21252b
 				-- Using #262a31 (slightly darker than active)
 				local inactive_bg = "#262a31"
-				--local inactive_bg = "#23272e"
 
 				-- Get foreground colors to preserve them
 				local linenr_fg = vim.api.nvim_get_hl(0, { name = "LineNr" }).fg
@@ -211,7 +202,9 @@ return {
 				-- Set up window highlighting for inactive windows
 				local nvimtree_hl = "Normal:NvimTreeNormal,EndOfBuffer:NvimTreeEndOfBuffer,SignColumn:NvimTreeSignColumn,WinSeparator:NvimTreeWinSeparator,VertSplit:NvimTreeWinSeparator"
 
+				local dim = vim.api.nvim_create_augroup("DimInactive", { clear = true })
 				vim.api.nvim_create_autocmd({ "WinEnter", "BufEnter" }, {
+					group = dim,
 					callback = function()
 						if vim.bo.filetype == "NvimTree" then
 							vim.wo.winhighlight = nvimtree_hl
@@ -222,6 +215,7 @@ return {
 				})
 
 				vim.api.nvim_create_autocmd({ "WinLeave", "BufLeave" }, {
+					group = dim,
 					callback = function()
 						if vim.bo.filetype == "NvimTree" then
 							vim.wo.winhighlight = nvimtree_hl
@@ -245,20 +239,20 @@ return {
 				stages = "static",
 				top_down = false,
 			}
-			vim.notify = notify
 
-			-- Filter SIXEL warnings (terminal capability issue over SSH)
-			local original = vim.notify
+			-- Terminal image probing over SSH/tmux reports a SIXEL warning; it's noise
 			vim.notify = function(msg, level, opts)
-				if type(msg) == "string" and msg:match("SIXEL") then return end
-				original(msg, level, opts)
+				if type(msg) == "string" and msg:find("SIXEL", 1, true) then
+					return
+				end
+				notify(msg, level, opts)
 			end
 		end,
 	},
 
 	-- Color highlighter (CSS/SCSS/SASS only)
 	{
-		"NvChad/nvim-colorizer.lua",
+		"catgoose/nvim-colorizer.lua",
 		ft = { "css", "scss", "sass" },
 		config = function()
 			require("colorizer").setup({
@@ -272,5 +266,4 @@ return {
 			})
 		end,
 	},
-
 }
