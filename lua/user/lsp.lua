@@ -1,8 +1,7 @@
 -- Native LSP setup (Neovim 0.12): diagnostics, keymaps and which servers run.
 -- Server configs come from nvim-lspconfig; after/lsp/<name>.lua overrides them
 -- (after/, since rtp order decides and plugins come after this config dir).
--- Loaded after lazy, so Mason's bin dir is on PATH and blink has set the
--- capabilities.
+-- Loaded after lazy, so blink has set the capabilities.
 
 vim.diagnostic.config({
 	severity_sort = true,

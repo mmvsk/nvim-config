@@ -32,8 +32,8 @@ nvim
 # 4. After plugins install, run health check
 :checkhealth
 
-# 5. Install LSP servers (optional - they install on-demand)
-:Mason
+# 5. Install LSP servers and formatters (optional, enabled when on PATH), e.g. on Arch:
+sudo pacman -S bash-language-server lua-language-server yaml-language-server biome
 ```
 
 ### Root User Installation
@@ -99,7 +99,7 @@ mkdir -p ~/.config/nvim/lua/plugins
 │   ├── plugins/
 │   │   ├── init.lua            # Plugin loader (imports all modules)
 │   │   ├── ui.lua              # UI plugins (tree, theme, snacks)
-│   │   ├── lsp.lua             # Mason, nvim-lspconfig
+│   │   ├── lsp.lua             # nvim-lspconfig, lazydev
 │   │   ├── editor.lua          # Core editing (completion, pairs, surround)
 │   │   ├── git.lua             # Git integration (gitsigns, diffview)
 │   │   └── coding.lua          # Language-specific (treesitter, etc)
@@ -227,11 +227,6 @@ mkdir -p ~/.config/nvim/lua/plugins
 - Usage: Automatic in supported files
 
 ### LSP & Completion
-
-**mason.nvim**
-- What: LSP/DAP/Linter installer
-- Why: Easy management of language servers
-- Usage: `:Mason` to open, auto-installs configured servers
 
 **nvim-lspconfig**
 - What: Server configs (`lsp/<name>.lua`, data only) for native `vim.lsp`
@@ -375,7 +370,7 @@ Or use `lua/modes/project.lua` for another config directory.
 
 ### LSP Not Working
 1. Check `:LspInfo` for attached servers
-2. Install server with `:Mason`
+2. Check that the server is installed and on PATH
 3. Check `:checkhealth lsp`
 
 ### Treesitter Errors
