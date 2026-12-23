@@ -104,6 +104,7 @@ mkdir -p ~/.config/nvim/lua/plugins
 │   │   ├── git.lua             # Git integration (gitsigns, diffview)
 │   │   └── coding.lua          # Language-specific (treesitter, etc)
 │   └── user/
+│       ├── clipboard.lua       # Clipboard provider (Wayland, X11, else OSC 52)
 │       ├── lsp.lua             # Native LSP setup (diagnostics, keymaps, servers)
 │       ├── markdown.lua        # Tabs in fenced code, spaces elsewhere
 │       ├── separator_hover.lua # Zen mode: separators drawn on hover

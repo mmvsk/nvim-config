@@ -36,7 +36,7 @@ vim.opt.splitbelow = true
 vim.opt.splitright = true
 vim.opt.sidescrolloff = 4
 vim.opt.fillchars = { eob = " " }
-vim.opt.clipboard = "unnamedplus"
+require("user.clipboard")
 
 -- Load onedark directly from lazy's install path (no plugin manager)
 local theme_path = vim.fn.stdpath("data") .. "/lazy/onedark.nvim"

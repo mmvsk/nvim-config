@@ -89,7 +89,7 @@ require("user.markdown")
 -- Completion
 vim.opt.completeopt = { "menuone", "noselect", "noinsert" }
 
-vim.opt.clipboard = "unnamedplus"
+require("user.clipboard")
 
 -- Restore last cursor position
 vim.api.nvim_create_autocmd("BufReadPost", {
