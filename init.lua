@@ -21,7 +21,6 @@ vim.g.tree_window_picker = false
 vim.g.is_root = vim.env.USER == "root" or vim.env.SUDO_USER ~= nil
 vim.g.is_server = vim.fn.hostname():match("server") ~= nil or vim.fn.hostname():match("vps") ~= nil
 vim.g.minimal_mode = vim.g.is_server or false -- Set to true to skip UI plugins
-vim.g.lsp_disabled = vim.env.NVIM_LSP_DISABLE == "1"
 
 -- File handling: persistent undo only, and nothing at all for root
 vim.opt.swapfile = false
@@ -237,8 +236,6 @@ require("lazy").setup("plugins", { rocks = { enabled = false } })
 -- After lazy, which resets the runtimepath
 vim.cmd.packadd("nvim.undotree")
 
-if not vim.g.lsp_disabled then
-	require("user.lsp")
-end
+require("user.lsp")
 
 require("user.image")

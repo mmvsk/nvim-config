@@ -356,12 +356,6 @@ vim.g.minimal_mode = true
 
 This skips all UI plugins (defined in `lua/plugins/ui.lua`).
 
-### LSP Environment Toggles
-
-Set env vars before launching Neovim:
-
-- `NVIM_LSP_DISABLE=1` - skip loading all LSP plugins/config (fastest for servers)
-
 ### Override Settings per Project
 
 Create `.nvim.lua` in project root:
