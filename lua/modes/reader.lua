@@ -6,58 +6,41 @@
 vim.g.mapleader = ","
 vim.g.maplocalleader = "_"
 
--- Encoding & shell
-vim.opt.encoding = "utf-8"
-vim.opt.fileencoding = "utf-8"
-vim.opt.fileencodings = { "utf-8", "ucs-bom", "default", "latin1" }
+-- Shell
 vim.opt.shell = "/bin/bash"
 
 -- Performance
-vim.opt.lazyredraw = false
-vim.opt.ttimeout = true
 vim.opt.ttimeoutlen = 0
-vim.opt.timeout = true
 vim.opt.timeoutlen = 500
 vim.opt.synmaxcol = 300
 vim.opt.redrawtime = 1500
 
 -- Disable all persistence
 vim.opt.swapfile = false
-vim.opt.backup = false
 vim.opt.writebackup = false
-vim.opt.undofile = false
 vim.opt.shadafile = "NONE"
 
 -- UI: reader/pager-specific
 vim.opt.mouse = "a"
 vim.opt.termguicolors = true
 vim.opt.background = "dark"
-vim.opt.number = false
-vim.opt.relativenumber = false
 vim.opt.signcolumn = "no"
-vim.opt.list = false
 vim.opt.showtabline = 0
 vim.opt.laststatus = 0
-vim.opt.cmdheight = 1
 vim.opt.showmode = false
 vim.opt.showcmd = false
 vim.opt.shortmess:append("cIF")
 vim.opt.scrolloff = 4
 vim.opt.wrap = false
 vim.opt.linebreak = true  -- applies when wrap is toggled on
-vim.opt.hlsearch = true
-vim.opt.incsearch = true
-vim.opt.ignorecase = false
-vim.opt.smartcase = true
 vim.opt.splitbelow = true
 vim.opt.splitright = true
 vim.opt.sidescrolloff = 4
 vim.opt.fillchars = { eob = " " }
-vim.opt.clipboard = "unnamedplus"
 
 -- Load onedark directly from lazy's install path (no plugin manager)
 local theme_path = vim.fn.stdpath("data") .. "/lazy/onedark.nvim"
-if vim.loop.fs_stat(theme_path) then
+if vim.uv.fs_stat(theme_path) then
 	vim.opt.rtp:prepend(theme_path)
 	local ok, onedark = pcall(require, "onedark")
 	if ok then
@@ -70,6 +53,8 @@ end
 local this_file = debug.getinfo(1, "S").source:sub(2) -- strip leading @
 local config_dir = vim.fn.fnamemodify(this_file, ":h:h:h") -- up from lua/modes/reader.lua
 vim.opt.rtp:prepend(config_dir)
+
+require("user.clipboard")
 
 -- Pager keymaps
 local map = vim.keymap.set
@@ -112,7 +97,9 @@ map("n", "<A-ScrollWheelUp>", "5zh", opts)
 map("n", "<A-ScrollWheelDown>", "5zl", opts)
 
 -- Autocmd: process buffer on enter
+local reader = vim.api.nvim_create_augroup("Reader", { clear = true })
 vim.api.nvim_create_autocmd({ "VimEnter", "BufWinEnter" }, {
+	group = reader,
 	callback = function()
 		-- Check for ANSI escapes and apply highlights
 		local util = require("user.reader.util")
@@ -129,6 +116,7 @@ vim.api.nvim_create_autocmd({ "VimEnter", "BufWinEnter" }, {
 
 -- Cleanup tmpfile on exit
 vim.api.nvim_create_autocmd("VimLeavePre", {
+	group = reader,
 	callback = function()
 		local tmpfile = vim.env.NVIM_PAGER_TMPFILE
 		if tmpfile and tmpfile ~= "" then
