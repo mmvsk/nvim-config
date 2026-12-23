@@ -1,27 +1,21 @@
--- Rename tabs
+-- Rename tabs (keyed by stable tab handle, not tab number)
 
 local M = {}
 local tab_names = {}
 
 function M.set(name)
-	tab_names[vim.fn.tabpagenr()] = name
+	tab_names[vim.api.nvim_get_current_tabpage()] = name
 	vim.cmd("redrawtabline")
-end
-
-function M.get(tabnr)
-	return tab_names[tabnr]
-end
-
-function M.reset()
-	tab_names = {}
 end
 
 function M.tabline()
 	local s = ""
-	for i = 1, vim.fn.tabpagenr("$") do
-		local label = tab_names[i] or tostring(i)
-		local is_active = (i == vim.fn.tabpagenr())
-		s = s .. "%" .. i .. "T" -- switch to tab
+	local tabs = vim.api.nvim_list_tabpages()
+	local current = vim.api.nvim_get_current_tabpage()
+	for i, handle in ipairs(tabs) do
+		local label = tab_names[handle] or tostring(i)
+		local is_active = (handle == current)
+		s = s .. "%" .. i .. "T"
 		s = s .. (is_active and "%#TabLineSel#" or "%#TabLine#")
 		s = s .. " " .. label .. " "
 	end
