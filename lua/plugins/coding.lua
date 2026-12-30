@@ -7,7 +7,17 @@ return {
 		branch = "main",
 		lazy = false,
 		build = ":TSUpdate",
-		dependencies = { "RRethy/nvim-treesitter-endwise" },
+		dependencies = {
+			{
+				"RRethy/nvim-treesitter-endwise",
+				config = function()
+					-- Off for vim: its query predates the current tree-sitter-vim, so it
+					-- errors on every vim buffer, and even with the field names fixed it
+					-- can't tell open blocks from closed ones.
+					vim.treesitter.query.set("vim", "endwise", "")
+				end,
+			},
+		},
 		config = function()
 			-- Register parsers not in nvim-treesitter's default registry.
 			-- nvim-treesitter's install path reloads the parsers module (clears
