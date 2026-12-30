@@ -91,6 +91,8 @@ mkdir -p ~/.config/nvim/lua/plugins
 ├── init.lua                    # Main entry point, settings, keymaps
 ├── lazy-lock.json              # Plugin version lock file
 ├── after/lsp/                  # Overrides for nvim-lspconfig's server configs
+├── blood.nvim/                 # Blood support: upstream editors/nvim (fd36d26) + our lsp/
+│                               #   update: re-copy it, bump the parser revision in coding.lua
 ├── lua/
 │   ├── lsp_tsc.lua             # Native tsc (>= 7) resolution
 │   ├── modes/

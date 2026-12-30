@@ -68,7 +68,7 @@ end, { desc = "Toggle inlay hints" })
 local servers = {
 	"html", "cssls", "tailwindcss", "lua_ls", "clangd", "rust_analyzer", "gopls",
 	"bashls", "yamlls", "taplo", "zls", "prismals", "dockerls", "jsonls",
-	"pyright", "expert",
+	"pyright", "expert", "blood",
 	-- Self-gates via root_markers, so it's harmless in npm projects
 	"denols",
 	-- One native server (tsc 7+), always enabled: root_dir gates per project on

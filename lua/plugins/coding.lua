@@ -23,6 +23,14 @@ return {
 				},
 				tier = 3,
 			}
+			-- Pinned: bump together with the queries vendored in blood.nvim/
+			ts_parsers.blood = {
+				install_info = {
+					url = "https://github.com/anomalyco/tree-sitter-blood",
+					revision = "53868306130cb4039580b2d12bf9d57684f93ab8",
+				},
+				tier = 3,
+			}
 			package.preload["nvim-treesitter.parsers"] = function() return ts_parsers end
 
 			require("nvim-treesitter").install {
@@ -31,7 +39,7 @@ return {
 				"yaml", "toml", "json", "json5", "prisma", "dockerfile",
 				"lua", "vim", "vimdoc", "query", "regex", "comment", "sql", "python",
 				"d2", "mermaid",
-				"elixir", "heex", "eex",
+				"elixir", "heex", "eex", "blood",
 			}
 
 			vim.api.nvim_create_autocmd("FileType", {
@@ -42,8 +50,10 @@ return {
 					if vim.b[buf].bigfile then return end
 					-- Enable treesitter highlighting (no-op if no parser)
 					if not pcall(vim.treesitter.start, buf) then return end
-					-- Enable treesitter indentation (skip markdown)
-					if args.match ~= "markdown" then
+					-- Enable treesitter indentation (skip markdown), unless the language
+					-- has no indents query: its own indentexpr would be lost for nothing
+					local lang = vim.treesitter.language.get_lang(args.match) or args.match
+					if args.match ~= "markdown" and vim.treesitter.query.get(lang, "indents") then
 						vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
 					end
 				end,
@@ -117,5 +127,12 @@ return {
 			-- Don't auto-open ASCII preview pane on save -- use :D2Preview manually.
 			vim.g.d2_ascii_autorender = 0
 		end,
+	},
+
+	-- Blood language: upstream's editors/nvim plus an LSP config, kept in this repo
+	-- because lazy.nvim can't load a plugin from a subdirectory of a monorepo
+	{
+		dir = vim.fn.stdpath("config") .. "/blood.nvim",
+		lazy = false,
 	},
 }
